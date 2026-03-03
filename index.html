@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>University — GPA Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/>
+<style>
+/* RESET */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0d2247;--gold:#c8a84b;--gold-lt:#fff3d0;
+  --cream:#f3f0ea;--paper:#f7f3ea;--border:#e0d8c8;
+  --text:#1a1a1a;--muted:#6b5e4a;
+  --green:#1a6e3c;--blue:#1e5799;--blue2:#4a6fa5;--amber:#8a6d00;--red:#b91c1c;
+  --font:'Crimson Pro',Georgia,serif;
+  --font-h:'Playfair Display',Georgia,serif;
+  --r:6px;--shadow:0 2px 8px rgba(0,0,0,.08),0 6px 20px rgba(0,0,0,.05);
+}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--cream);color:var(--text);min-height:100vh;font-size:16px}
+
+/* HEADER */
+.hdr{background:var(--navy);border-bottom:4px solid var(--gold);position:sticky;top:0;z-index:100}
+.hdr-in{max-width:920px;margin:0 auto;padding:13px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:44px;height:44px;background:var(--gold);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:var(--navy);flex-shrink:0}
+.hdr-txt h1{font-family:var(--font-h);font-size:1.08rem;color:#f0e8d0;font-weight:700}
+.hdr-txt p{font-size:.67rem;opacity:.7;letter-spacing:.06em;text-transform:uppercase;margin-top:2px;color:#f0e8d0}
+
+/* MAIN */
+main{max-width:920px;margin:0 auto;padding:22px 16px 90px}
+
+/* STEPS */
+.steps{display:flex;margin-bottom:20px;background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.step{flex:1;padding:10px 6px;text-align:center;font-size:.73rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#bbb;border-right:1px solid var(--border);transition:all .2s;user-select:none}
+.step:last-child{border-right:none}
+.step.active{background:var(--navy);color:#f0e8d0}
+.step.done{background:var(--paper);color:var(--muted)}
+.snum{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font-size:.63rem;margin-right:5px;vertical-align:middle;background:currentColor;color:#fff}
+.step.active .snum{background:var(--gold);color:var(--navy)}
+.step.done .snum{background:var(--green);color:#fff}
+
+/* CARDS */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:18px;overflow:hidden}
+.card.gold{border:2px solid var(--gold)}
+.ch{background:var(--paper);border-bottom:1px solid var(--border);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ch.dk{background:var(--navy)}
+.ct{font-family:var(--font-h);font-size:.85rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--navy)}
+.ch.dk .ct{color:#f0e8d0}
+.cb{padding:18px}
+
+/* FORM */
+.fr{display:flex;gap:11px;flex-wrap:wrap;margin-bottom:11px}
+.ff{display:flex;flex-direction:column;gap:4px;flex:1;min-width:130px}
+.ff.f2{flex:2}.ff.wide{flex:0 0 auto;min-width:190px}
+.lbl{font-size:.67rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lbl.req{color:var(--navy)}
+input[type=text],select{border:1px solid #d0c8b8;border-radius:4px;padding:8px 10px;font-size:.9rem;font-family:var(--font);background:#fdfbf7;color:var(--text);outline:none;width:100%;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+input:focus,select:focus{border-color:var(--gold)!important;outline:2px solid rgba(200,168,75,.22)}
+.dsel{border:2px solid var(--gold)!important;background:#fffbf0!important;color:#7a4e00!important;font-weight:700}
+.hint{font-size:.66rem;color:#9a7e4a;margin-top:3px;line-height:1.4}
+.err-msg{color:var(--red);font-size:.69rem;margin-top:2px;display:none}
+.inp-err{border-color:var(--red)!important}
+
+/* BUTTONS */
+.btn{border:none;border-radius:4px;padding:9px 18px;cursor:pointer;font-family:var(--font);font-size:.85rem;font-weight:600;letter-spacing:.03em;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.btn:active{transform:scale(.97)}.btn:hover{filter:brightness(.9)}
+.bn{background:var(--navy);color:#fff}
+.bg{background:var(--gold);color:#fff}
+.bs{background:#e8e0d0;color:#333}
+.br{background:var(--red);color:#fff}
+.bgr{background:var(--green);color:#fff}
+.bsm{padding:6px 13px;font-size:.78rem}
+.bgrp{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* BADGE */
+.bdg{display:inline-block;border-radius:3px;padding:2px 8px;font-size:.72rem;font-weight:700;letter-spacing:.04em;border:1px solid}
+.dipbdg{font-size:.7rem;font-weight:700;color:#7a4e00;background:var(--gold-lt);border-radius:3px;padding:3px 9px;border:1px solid var(--gold)}
+
+/* SECTION LABELS */
+.srow{display:flex;align-items:center;gap:8px;margin:18px 0 7px;flex-wrap:wrap}
+.slbl{font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--paper);border-radius:3px;padding:3px 9px;border:1px solid var(--border)}
+
+/* TABLE */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:.82rem}
+thead th{background:var(--navy);color:#f0e8d0;padding:8px 10px;text-align:left;font-size:.71rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+tbody td{padding:7px 10px;border-bottom:1px solid #ede7d9;vertical-align:middle}
+tbody tr:nth-child(even) td{background:#faf7f2}
+tbody tr:nth-child(odd) td{background:#fff}
+tbody tr.dr:nth-child(even) td{background:#fff8e6}
+tbody tr.dr:nth-child(odd) td{background:#fffcf0}
+.code{font-family:monospace;font-size:.76rem;color:var(--muted)}
+.dtag{font-size:.64rem;color:#b88a00;font-style:italic;font-weight:600;margin-left:5px}
+select.gsel{padding:5px 6px;font-size:.8rem;min-width:70px;width:auto}
+.tc{text-align:center}.fw{font-weight:700}
+
+/* RESULTS GRID */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:11px;margin-bottom:14px}
+.stat{background:var(--paper);border:1px solid var(--border);border-radius:5px;padding:13px 10px;text-align:center}
+.stn{font-family:var(--font-h);font-size:1.7rem;font-weight:700;color:var(--navy);line-height:1}
+.stl{font-size:.64rem;text-transform:uppercase;letter-spacing:.06em;color:#7a6e5e;margin-top:4px}
+.rban{border-radius:5px;padding:11px 15px;display:flex;align-items:center;gap:11px;border:1px solid}
+.dcl{font-weight:700;font-size:.93rem}.dcs{font-size:.77rem;color:#555;margin-top:2px}
+
+/* STICKY BAR */
+#gbar{position:fixed;bottom:0;left:0;right:0;background:var(--navy);color:#f0e8d0;padding:9px 20px;display:none;align-items:center;gap:16px;flex-wrap:wrap;border-top:3px solid var(--gold);z-index:200}
+#gbar.on{display:flex}
+.bval{font-family:var(--font-h);font-size:1.25rem;font-weight:700}
+
+/* RESET BANNER */
+.rbanner{background:#fff5f5;border:1px solid #fca5a5;border-radius:var(--r);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.rbanner p{font-size:.84rem;color:#7f1d1d}
+
+/* FOOTER */
+.pf{text-align:center;color:#9a8e7e;font-size:.69rem;padding:14px 0 4px;border-top:1px solid var(--border);margin-top:8px}
+
+/* EMPTY */
+.empty{text-align:center;padding:44px 20px;color:#9a8e7e}
+.empty .eico{font-size:3rem;margin-bottom:12px}
+.empty h3{font-family:var(--font-h);font-size:1.1rem;color:#555;margin-bottom:8px}
+.empty p{font-size:.86rem}
+
+/* PDF REPORT (hidden off-screen) */
+#pdfrpt{position:fixed;top:-9999px;left:0;width:794px;font-family:'Crimson Pro',Georgia,serif;font-size:10.5px;color:#111;background:#fff;padding:30px 34px;display:none}
+#pdfrpt .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0d2247;padding-bottom:11px;margin-bottom:14px}
+#pdfrpt .plogo{width:42px;height:42px;background:#c8a84b;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;color:#0d2247;flex-shrink:0}
+#pdfrpt .ptitle{font-size:15px;font-weight:700;font-family:'Playfair Display',Georgia,serif;color:#0d2247}
+#pdfrpt .psub{font-size:8.5px;color:#888;letter-spacing:.05em;text-transform:uppercase;margin-top:2px}
+#pdfrpt .pmeta{font-size:9px;color:#555;text-align:right;line-height:1.65}
+#pdfrpt .pmeta strong{color:#0d2247}
+#pdfrpt .sumrow{display:flex;gap:9px;margin-bottom:13px}
+#pdfrpt .sbox{flex:1;border:1px solid #e0d8c8;border-radius:4px;padding:8px 6px;text-align:center;background:#f7f3ea}
+#pdfrpt .sn{font-size:17px;font-weight:700;color:#0d2247;font-family:'Playfair Display',Georgia,serif;line-height:1}
+#pdfrpt .sl{font-size:7px;text-transform:uppercase;letter-spacing:.05em;color:#7a6e5e;margin-top:3px}
+#pdfrpt .rbox{border-radius:4px;padding:9px 13px;margin-bottom:13px;display:flex;align-items:center;gap:10px;border:1px solid}
+#pdfrpt .rbox .rl{font-weight:700;font-size:11.5px}
+#pdfrpt .rbox .rs{font-size:9px;color:#555;margin-top:2px}
+#pdfrpt .sechd{background:#0d2247;color:#f0e8d0;padding:5px 8px;font-size:8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:9px}
+#pdfrpt table{width:100%;border-collapse:collapse;font-size:9px}
+#pdfrpt thead th{background:#e8e4d8;color:#333;padding:4px 6px;text-align:left;font-size:7.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid #0d2247}
+#pdfrpt tbody td{padding:4px 6px;border-bottom:1px solid #ede7d9;vertical-align:middle}
+#pdfrpt tbody tr:nth-child(even) td{background:#faf7f2}
+#pdfrpt tbody tr.dip td{background:#fffcf0}
+#pdfrpt .ptc{text-align:center}#pdfrpt .pfw{font-weight:700}#pdfrpt .pgpv{font-weight:700}
+#pdfrpt .pbdg{display:inline-block;border-radius:2px;padding:1px 4px;font-size:7px;font-weight:700;border:1px solid}
+#pdfrpt .pfoot{margin-top:11px;border-top:1px solid #e0d8c8;padding-top:7px;font-size:7.5px;color:#9a8e7e;display:flex;justify-content:space-between}
+#pdfrpt .smrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-size:9px;margin-bottom:12px;padding:10px;background:#f7f3ea;border:1px solid #e0d8c8;border-radius:4px}
+#pdfrpt .sminf span{font-size:7px;text-transform:uppercase;letter-spacing:.05em;color:#7a6e5e;display:block}
+#pdfrpt .sminf strong{color:#0d2247}
+
+/* RESPONSIVE */
+@media(max-width:640px){
+  .hdr-txt h1{font-size:.92rem}
+  .logo{width:36px;height:36px;font-size:16px}
+  .ff{min-width:100%;flex:1 1 100%}
+  .ff.f2,.ff.wide{flex:1 1 100%;min-width:100%}
+  .rgrid{grid-template-columns:repeat(2,1fr)}
+  .stn{font-size:1.35rem}
+  .bgrp{flex-direction:column}
+  .bgrp .btn{width:100%;justify-content:center}
+  .step .stxt{display:none}
+  main{padding:14px 10px 90px}
+  #gbar{padding:8px 12px;gap:9px}
+  .bval{font-size:1.05rem}
+  .srow{flex-direction:column;align-items:flex-start;gap:5px}
+}
+@media print{
+  .hdr,#gbar,.np{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:1px solid #ccc}
+  main{padding:0}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="hdr">
+  <div class="hdr-in">
+    <div class="logo">&#936;</div>
+    <div class="hdr-txt">
+      <h1>University &mdash; GPA Calculator</h1>
+      <p>BSc Psychology &amp; Counselling &middot; 2023/2025 Batch</p>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- STEPS -->
+  <div class="steps np" id="steps">
+    <div class="step active" id="s1"><span class="snum">1</span><span class="stxt">Student Info</span></div>
+    <div class="step"        id="s2"><span class="snum">2</span><span class="stxt">Enter Grades</span></div>
+    <div class="step"        id="s3"><span class="snum">3</span><span class="stxt">Report</span></div>
+  </div>
+
+  <!-- SECTION 1: STUDENT FORM -->
+  <div id="sec1">
+    <div class="card">
+      <div class="ch">
+        <span class="ct">Student Information</span>
+        <span style="font-size:.71rem;color:#7a6e5e;">&#9733; required</span>
+      </div>
+      <div class="cb">
+        <div class="fr">
+          <div class="ff">
+            <label class="lbl" for="fn">Student Number</label>
+            <input type="text" id="fn" placeholder="e.g. PSY2023001"/>
+          </div>
+          <div class="ff f2">
+            <label class="lbl req" for="fnm">&#9733; Full Name</label>
+            <input type="text" id="fnm" placeholder="Full name"/>
+            <span class="err-msg" id="en">Name is required.</span>
+          </div>
+          <div class="ff">
+            <label class="lbl" for="fb">Batch / Intake</label>
+            <input type="text" id="fb" value="2023/2025"/>
+          </div>
+        </div>
+        <div class="fr">
+          <div class="ff wide">
+            <label class="lbl req" for="fd">&#9733; Diploma Grade</label>
+            <select id="fd" class="dsel">
+              <option value="">&#8212; Select Grade &#8212;</option>
+            </select>
+            <span class="err-msg" id="ed">Diploma grade is required.</span>
+            <span class="hint">Auto-applied to all Year 1 Sem 1 &amp; Year 1 Sem 2 subjects</span>
+          </div>
+          <div class="ff f2">
+            <label class="lbl" for="fnt">Notes</label>
+            <input type="text" id="fnt" placeholder="Optional notes"/>
+          </div>
+        </div>
+        <div class="bgrp">
+          <button class="btn bn" onclick="startGrades()">Continue to Grade Entry &#8594;</button>
+        </div>
+      </div>
+    </div>
+    <div class="empty" id="emp">
+      <div class="eico">&#127891;</div>
+      <h3>Welcome to the GPA Calculator</h3>
+      <p>Fill in the student information above, then enter grades for Year 2 &amp; Year 3 subjects.</p>
+    </div>
+  </div>
+
+  <!-- RESET BANNER -->
+  <div class="rbanner np" id="rban" style="display:none">
+    <p>&#128203; Student: <strong id="curname">&#8212;</strong></p>
+    <button class="btn br bsm" onclick="resetAll()">&#10005; Start New Student</button>
+  </div>
+
+  <!-- SECTION 2: GRADES -->
+  <div id="sec2" style="display:none">
+    <div class="card gold">
+      <div class="ch dk">
+        <span class="ct" id="rpname">Results</span>
+        <span id="rpbdg"></span>
+      </div>
+      <div class="cb">
+        <div class="rgrid">
+          <div class="stat"><div class="stn" id="sgpa">&#8212;</div><div class="stl">GPA (max 4.00)</div></div>
+          <div class="stat"><div class="stn" id="scr">0</div><div class="stl">Credits Counted</div></div>
+          <div class="stat"><div class="stn" id="swt">0.00</div><div class="stl">Weighted Points</div></div>
+          <div class="stat"><div class="stn" id="sfl">0/24</div><div class="stl">Subjects Filled</div></div>
+        </div>
+        <div class="rban" id="rban2" style="display:none"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <span class="ct" id="gtitle">Grade Entry</span>
+        <span style="font-size:.71rem;color:#7a6e5e;">Year 1 (Sem 1 &amp; 2) are locked to diploma grade</span>
+      </div>
+      <div class="cb" id="gbody"></div>
+    </div>
+    <div class="bgrp np" style="margin-bottom:18px">
+      <button class="btn bgr" onclick="showReport()">&#128196; View Report &amp; Download PDF</button>
+    </div>
+  </div>
+
+  <!-- SECTION 3: REPORT -->
+  <div id="sec3" style="display:none">
+    <div class="bgrp np" style="margin-bottom:16px">
+      <button class="btn bs" onclick="backToGrades()">&#8592; Back to Grades</button>
+      <button class="btn bg" id="dlbtn" onclick="downloadPDF()">&#11015; Download PDF Report</button>
+    </div>
+    <div class="card">
+      <div class="ch dk">
+        <span class="ct">Summary Report</span>
+        <span id="repbdg"></span>
+      </div>
+      <div class="cb">
+        <div class="rgrid" id="repgrid"></div>
+        <div class="rban" id="repban" style="display:none"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Student Details</span></div>
+      <div class="cb" id="repinfo" style="font-size:.9rem;line-height:1.9"></div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Detailed Subject Results</span></div>
+      <div class="cb" id="repdet"></div>
+    </div>
+    <div class="pf">GPA is credit-weighted and rounded to 2 decimal places &nbsp;&middot;&nbsp; University &middot; BSc Psychology &amp; Counselling 2023/2025</div>
+  </div>
+
+</main>
+
+<!-- STICKY GPA BAR -->
+<div id="gbar" class="np">
+  <span style="font-size:.7rem;opacity:.7;text-transform:uppercase;letter-spacing:.05em" id="barname">&#8212;</span>
+  <span>
+    <span style="opacity:.7;font-size:.74rem">GPA </span>
+    <span class="bval" id="barval">0.00</span>
+    <span style="opacity:.7;font-size:.74rem"> / 4.00</span>
+  </span>
+  <span id="barbdg"></span>
+</div>
+
+<!-- HIDDEN PDF ELEMENT -->
+<div id="pdfrpt"></div>
+
+<script>
+const SUBJECTS=[
+  {code:"PC1301",name:"Introduction to Psychology - I",         credits:3,year:1,sem:1},
+  {code:"PC1302",name:"Counselling Psychology - I",             credits:5,year:1,sem:1},
+  {code:"PC1303",name:"Theories of Counselling",                credits:3,year:1,sem:1},
+  {code:"PC1304",name:"Counselling Skills",                     credits:4,year:1,sem:1},
+  {code:"PC1305",name:"General Techniques of Counselling",      credits:3,year:1,sem:2},
+  {code:"PC1306",name:"Abnormal Psychology - I",                credits:4,year:1,sem:2},
+  {code:"PC1307",name:"Child and Developmental Psychology - I", credits:3,year:1,sem:2},
+  {code:"PC1308",name:"Psychotherapeutic",                      credits:5,year:1,sem:2},
+  {code:"PC2301",name:"Introduction to Psychology",             credits:3,year:2,sem:1},
+  {code:"PC2302",name:"Health Psychology",                      credits:3,year:2,sem:1},
+  {code:"PC2303",name:"Educational Psychology",                 credits:5,year:2,sem:1},
+  {code:"PC2304",name:"Positive Psychology",                    credits:3,year:2,sem:1},
+  {code:"PC2305",name:"Cognitive Psychology",                   credits:5,year:2,sem:2},
+  {code:"PC2306",name:"Social Psychology",                      credits:3,year:2,sem:2},
+  {code:"PC2307",name:"Counselling Psychology",                 credits:3,year:2,sem:2},
+  {code:"PC2308",name:"Abnormal Psychology - II",               credits:5,year:2,sem:2},
+  {code:"PC2309",name:"Organizational Psychology",              credits:5,year:3,sem:1},
+  {code:"PC3301",name:"Sexual Psychology",                      credits:3,year:3,sem:1},
+  {code:"PC3302",name:"Child and Developmental Psychology - II",credits:3,year:3,sem:1},
+  {code:"PC3306",name:"Psychological Research Methods",         credits:4,year:3,sem:1},
+  {code:"PC3304",name:"Behavioral Psychology",                  credits:3,year:3,sem:2},
+  {code:"PC3305",name:"Cross-Cultural Psychology",              credits:3,year:3,sem:2},
+  {code:"PC3303",name:"Disorders and Psychological Therapies",  credits:3,year:3,sem:2},
+  {code:"PC3307",name:"Final Research Dissertation",            credits:6,year:3,sem:2},
+];
+
+/* Year 1 Sem 1 AND Year 1 Sem 2 both locked to diploma grade */
+const DIP_CODES=SUBJECTS.filter(s=>s.year===1).map(s=>s.code);
+
+const GS=[
+  {g:"A+",p:4.00},{g:"A",p:4.00},{g:"A-",p:3.70},
+  {g:"B+",p:3.30},{g:"B",p:3.00},{g:"B-",p:2.70},
+  {g:"C+",p:2.30},{g:"C",p:2.00},{g:"C-",p:1.70},
+  {g:"D+",p:1.30},{g:"D",p:1.00},{g:"E",p:0.00},
+];
+const SP=["RX","F"];
+const AG=[...GS.map(x=>x.g),...SP];
+
+const g2p=g=>{if(SP.includes(g))return 0;return(GS.find(x=>x.g===g)||{p:null}).p;};
+const mkE=(g,cr)=>{
+  if(!g)return{grade:"",gp:null,weighted:null,special:null};
+  if(SP.includes(g))return{grade:g,gp:0,weighted:0,special:g};
+  const p=g2p(g);return{grade:g,gp:p,weighted:p!==null?cr*p:null,special:null};
+};
+const mkG=dip=>{
+  const o={};
+  SUBJECTS.forEach(s=>{o[s.code]=DIP_CODES.includes(s.code)&&dip?mkE(dip,s.credits):{grade:"",gp:null,weighted:null,special:null};});
+  return o;
+};
+const calcGPA=grades=>{
+  let ws=0,cs=0;
+  SUBJECTS.forEach(s=>{const g=grades[s.code];if(!g||g.gp===null)return;ws+=s.credits*g.gp;cs+=s.credits;});
+  return cs===0?null:Math.min(4,ws/cs);
+};
+const dcls=gpa=>{
+  if(gpa===null)return null;
+  if(gpa>=3.70)return{l:"First Class",c:"#1a6e3c"};
+  if(gpa>=3.30)return{l:"Second Class (Upper Division)",c:"#1e5799"};
+  if(gpa>=3.00)return{l:"Second Class (Lower Division)",c:"#4a6fa5"};
+  if(gpa>=2.00)return{l:"Pass",c:"#8a6d00"};
+  return{l:"Fail",c:"#b91c1c"};
+};
+const gpc=p=>{if(p>=3.70)return"#1a6e3c";if(p>=3.00)return"#1e5799";if(p>=2.00)return"#8a6d00";if(p>0)return"#b91c1c";return"#999";};
+const bdg=(t,c)=>`<span class="bdg" style="background:${c}18;color:${c};border-color:${c}40;">${t}</span>`;
+const gopts=sel=>`<option value="">-</option>`+AG.map(g=>`<option${sel===g?" selected":""}>${g}</option>`).join("");
+const $=id=>document.getElementById(id);
+const show=id=>{const e=$(id);if(e)e.style.display="";};
+const hide=id=>{const e=$(id);if(e)e.style.display="none";};
+
+let S=null;
+const KEY="sitc_gpa_v3";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+const load=()=>{try{const s=localStorage.getItem(KEY);if(s)S=JSON.parse(s);}catch(e){}};
+
+(function init(){
+  const sel=$("fd");
+  AG.forEach(g=>{const o=document.createElement("option");o.value=g;o.textContent=g;sel.appendChild(o);});
+  load();
+  if(S)restoreView();
+})();
+
+function setStep(n){[1,2,3].forEach(i=>{$("s"+i).className="step"+(i===n?" active":i<n?" done":"");});}
+
+function startGrades(){
+  const name=$("fnm").value.trim();
+  const dip=$("fd").value;
+  let ok=true;
+  if(!name){$("en").style.display="block";$("fnm").classList.add("inp-err");ok=false;}
+  else{$("en").style.display="none";$("fnm").classList.remove("inp-err");}
+  if(!dip){$("ed").style.display="block";$("fd").classList.add("inp-err");ok=false;}
+  else{$("ed").style.display="none";$("fd").classList.remove("inp-err");}
+  if(!ok)return;
+  S={number:$("fn").value.trim(),name,batch:$("fb").value.trim()||"2023/2025",notes:$("fnt").value.trim(),diplomaGrade:dip,grades:mkG(dip)};
+  save();showGradesSection();
+}
+
+function restoreView(){
+  if(!S)return;
+  $("fn").value=S.number||"";$("fnm").value=S.name||"";
+  $("fb").value=S.batch||"2023/2025";$("fnt").value=S.notes||"";$("fd").value=S.diplomaGrade||"";
+  showGradesSection();
+}
+
+function showGradesSection(){
+  hide("emp");hide("sec1");show("rban");
+  $("curname").textContent=S.name;
+  show("sec2");hide("sec3");setStep(2);
+  $("gtitle").textContent="Grade Entry - "+S.name;
+  buildTable();updateLive();updateBar();
+}
+
+function resetAll(){
+  if(!confirm("Start fresh? Current data will be cleared."))return;
+  S=null;try{localStorage.removeItem(KEY);}catch(e){}
+  show("sec1");show("emp");hide("rban");hide("sec2");hide("sec3");
+  $("gbar").classList.remove("on");setStep(1);
+  $("fn").value="";$("fnm").value="";$("fb").value="2023/2025";$("fnt").value="";$("fd").value="";
+}
+
+function buildTable(){
+  const body=$("gbody");body.innerHTML="";
+  [[1,1],[1,2],[2,1],[2,2],[3,1],[3,2]].forEach(([y,sem])=>{
+    const subs=SUBJECTS.filter(x=>x.year===y&&x.sem===sem);
+    const isDip=(y===1);
+    const sr=document.createElement("div");sr.className="srow";
+    sr.innerHTML=`<span class="slbl">Year ${y} - Semester ${sem}</span>`
+      +(isDip?`<span class="dipbdg">Diploma Grade: <strong>${S.diplomaGrade}</strong> - auto-applied</span>`:"");
+    body.appendChild(sr);
+    const wrap=document.createElement("div");wrap.className="tw";
+    let h=`<table><thead><tr><th>Code</th><th>Subject</th><th class="tc">Credits</th><th class="tc">Grade</th><th class="tc">Grade Point</th><th class="tc">Cred x GP</th></tr></thead><tbody>`;
+    subs.forEach(sub=>{
+      const e=S.grades[sub.code]||{grade:"",gp:null,weighted:null,special:null};
+      const col=e.gp!==null?gpc(e.gp):"#ccc";
+      h+=`<tr class="${isDip?"dr":""}">
+        <td><span class="code">${sub.code}</span></td>
+        <td>${sub.name}${isDip?`<span class="dtag">diploma</span>`:""}</td>
+        <td class="tc fw">${sub.credits}</td>
+        <td class="tc">${isDip?bdg(e.grade||"-","#c8a84b"):`<select class="gsel" onchange="chg('${sub.code}',${sub.credits},this.value)">${gopts(e.grade)}</select>`}</td>
+        <td class="tc fw" id="gp-${sub.code}" style="color:${col};">${e.gp!==null?e.gp.toFixed(2):"-"}${e.special?" "+bdg(e.special,"#b91c1c"):""}</td>
+        <td class="tc" id="wt-${sub.code}" style="color:#555;">${e.weighted!==null?e.weighted.toFixed(2):"-"}</td>
+      </tr>`;
+    });
+    h+=`</tbody></table>`;wrap.innerHTML=h;body.appendChild(wrap);
+  });
+}
+
+function chg(code,credits,val){
+  S.grades[code]=mkE(val,credits);save();
+  const e=S.grades[code];const col=e.gp!==null?gpc(e.gp):"#ccc";
+  const gpEl=$("gp-"+code),wtEl=$("wt-"+code);
+  if(gpEl){gpEl.style.color=col;gpEl.innerHTML=(e.gp!==null?e.gp.toFixed(2):"-")+(e.special?" "+bdg(e.special,"#b91c1c"):"");}
+  if(wtEl)wtEl.textContent=e.weighted!==null?e.weighted.toFixed(2):"-";
+  updateLive();updateBar();
+}
+
+function updateLive(){
+  if(!S)return;
+  const gpa=calcGPA(S.grades);const d=dcls(gpa);
+  let tc=0,tw=0,fl=0;
+  SUBJECTS.forEach(s=>{const g=S.grades[s.code];if(g&&g.gp!==null){tc+=s.credits;tw+=s.credits*g.gp;fl++;}});
+  $("sgpa").textContent=gpa!==null?gpa.toFixed(2):"--";
+  $("scr").textContent=tc;$("swt").textContent=tw.toFixed(2);$("sfl").textContent=fl+"/"+SUBJECTS.length;
+  $("rpname").textContent="Results - "+S.name;
+  $("rpbdg").innerHTML=d?bdg(d.l,d.c):"";
+  const ban=$("rban2");
+  if(gpa!==null&&d){
+    ban.style.cssText="display:flex;background:"+d.c+"12;border-color:"+d.c+"40;";
+    ban.innerHTML=`<span style="font-size:1.35rem">&#127891;</span><div><div class="dcl" style="color:${d.c}">${d.l}</div><div class="dcs">GPA: ${gpa.toFixed(2)} / 4.00 &nbsp;&middot;&nbsp; ${gpa>=2?"Pass":"Fail"}</div></div>`;
+  }else ban.style.display="none";
+}
+
+function updateBar(){
+  if(!S){$("gbar").classList.remove("on");return;}
+  const gpa=calcGPA(S.grades);const d=dcls(gpa);
+  if(gpa===null){$("gbar").classList.remove("on");return;}
+  $("gbar").classList.add("on");
+  $("barname").textContent=S.name;$("barval").textContent=gpa.toFixed(2);
+  $("barbdg").innerHTML=d?`<span class="bdg" style="background:rgba(200,168,75,.2);border-color:#c8a84b;color:#f0e8d0;">${d.l}</span>`:"";
+}
+
+function showReport(){
+  if(!S)return;
+  setStep(3);hide("sec2");show("sec3");buildReportView();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function backToGrades(){setStep(2);show("sec2");hide("sec3");}
+
+function buildReportView(){
+  const gpa=calcGPA(S.grades);const d=dcls(gpa);
+  let tc=0,tw=0,fl=0;
+  SUBJECTS.forEach(s=>{const g=S.grades[s.code];if(g&&g.gp!==null){tc+=s.credits;tw+=s.credits*g.gp;fl++;}});
+  $("repbdg").innerHTML=d?bdg(d.l,d.c):"";
+  $("repgrid").innerHTML=`
+    <div class="stat"><div class="stn">${gpa!==null?gpa.toFixed(2):"--"}</div><div class="stl">GPA (max 4.00)</div></div>
+    <div class="stat"><div class="stn">${tc}</div><div class="stl">Credits Counted</div></div>
+    <div class="stat"><div class="stn">${tw.toFixed(2)}</div><div class="stl">Weighted Points</div></div>
+    <div class="stat"><div class="stn">${fl}/${SUBJECTS.length}</div><div class="stl">Subjects Filled</div></div>`;
+  const ban=$("repban");
+  if(gpa!==null&&d){
+    ban.style.cssText="display:flex;background:"+d.c+"12;border-color:"+d.c+"40;";
+    ban.innerHTML=`<span style="font-size:1.35rem">&#127891;</span><div><div class="dcl" style="color:${d.c}">${d.l}</div><div class="dcs">GPA: ${gpa.toFixed(2)} / 4.00 &nbsp;&middot;&nbsp; ${gpa>=2?"Pass":"Fail"}</div></div>`;
+  }else ban.style.display="none";
+  $("repinfo").innerHTML=`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:4px 20px;">
+    <div><span style="color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em">Student No.</span><br><strong>${S.number||"-"}</strong></div>
+    <div><span style="color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em">Name</span><br><strong>${S.name}</strong></div>
+    <div><span style="color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em">Batch</span><br><strong>${S.batch}</strong></div>
+    <div><span style="color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em">Diploma Grade</span><br>${bdg(S.diplomaGrade,"#c8a84b")}</div>
+    ${S.notes?`<div><span style="color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em">Notes</span><br>${S.notes}</div>`:""}
+  </div>`;
+  const det=$("repdet");det.innerHTML="";
+  [[1,1],[1,2],[2,1],[2,2],[3,1],[3,2]].forEach(([y,sem])=>{
+    const subs=SUBJECTS.filter(x=>x.year===y&&x.sem===sem);const isDip=(y===1);
+    const sr=document.createElement("div");sr.className="srow";
+    sr.innerHTML=`<span class="slbl">Year ${y} - Semester ${sem}</span>`+(isDip?`<span class="dipbdg">Diploma: <strong>${S.diplomaGrade}</strong></span>`:"");
+    det.appendChild(sr);
+    const wrap=document.createElement("div");wrap.className="tw";
+    let h=`<table><thead><tr><th>Code</th><th>Subject</th><th class="tc">Credits</th><th class="tc">Grade</th><th class="tc">Grade Point</th><th class="tc">Cred x GP</th></tr></thead><tbody>`;
+    subs.forEach(sub=>{
+      const e=S.grades[sub.code]||{grade:"",gp:null,weighted:null,special:null};const col=e.gp!==null?gpc(e.gp):"#ccc";
+      h+=`<tr class="${isDip?"dr":""}"><td><span class="code">${sub.code}</span></td><td>${sub.name}${isDip?`<span class="dtag">diploma</span>`:""}</td><td class="tc fw">${sub.credits}</td><td class="tc">${e.grade?bdg(e.grade,isDip?"#c8a84b":col):"-"}</td><td class="tc fw" style="color:${col};">${e.gp!==null?e.gp.toFixed(2):"-"}${e.special?" "+bdg(e.special,"#b91c1c"):""}</td><td class="tc" style="color:#555;">${e.weighted!==null?e.weighted.toFixed(2):"-"}</td></tr>`;
+    });
+    h+=`</tbody></table>`;wrap.innerHTML=h;det.appendChild(wrap);
+  });
+}
+
+function buildPDFHTML(){
+  const gpa=calcGPA(S.grades);const d=dcls(gpa);
+  let tc=0,tw=0,fl=0;
+  SUBJECTS.forEach(s=>{const g=S.grades[s.code];if(g&&g.gp!==null){tc+=s.credits;tw+=s.credits*g.gp;fl++;}});
+  const dc_c=d?d.c:"#555";const dc_l=d?d.l:"N/A";
+  const today=new Date().toLocaleDateString("en-GB",{year:"numeric",month:"long",day:"numeric"});
+  let tabH="";
+  [[1,1],[1,2],[2,1],[2,2],[3,1],[3,2]].forEach(([y,sem])=>{
+    const subs=SUBJECTS.filter(x=>x.year===y&&x.sem===sem);const isDip=(y===1);
+    tabH+=`<div class="sechd">Year ${y} - Semester ${sem}${isDip?" | Diploma: "+S.diplomaGrade:""}</div>`;
+    tabH+=`<table><thead><tr><th>Code</th><th>Subject</th><th class="ptc">Cr.</th><th class="ptc">Grade</th><th class="ptc">GP</th><th class="ptc">Cr x GP</th></tr></thead><tbody>`;
+    subs.forEach(sub=>{
+      const e=S.grades[sub.code]||{grade:"",gp:null,weighted:null,special:null};const col=e.gp!==null?gpc(e.gp):"#aaa";
+      tabH+=`<tr class="${isDip?"dip":""}"><td style="font-family:monospace;font-size:8px;color:#6b5e4a;">${sub.code}</td><td>${sub.name}${isDip?` <em style="color:#b88a00;font-size:7.5px;">(diploma)</em>`:""}</td><td class="ptc pfw">${sub.credits}</td><td class="ptc"><span class="pbdg" style="background:${isDip?"#fff3d0":col+"18"};color:${isDip?"#7a4e00":col};border-color:${isDip?"#c8a84b":col+"40"};">${e.grade||"-"}${e.special?" ["+e.special+"]":""}</span></td><td class="ptc pgpv" style="color:${col};">${e.gp!==null?e.gp.toFixed(2):"-"}</td><td class="ptc" style="color:#555;">${e.weighted!==null?e.weighted.toFixed(2):"-"}</td></tr>`;
+    });
+    tabH+=`</tbody></table>`;
+  });
+  return `
+  <div class="ph">
+    <div style="display:flex;align-items:center;gap:11px;">
+      <div class="plogo">&#936;</div>
+      <div><div class="ptitle">University - GPA Result Report</div>
+      <div class="psub">BSc Psychology &amp; Counselling Degree Programme &middot; 2023/2025 Batch</div></div>
+    </div>
+    <div class="pmeta">
+      <div><strong>Student:</strong> ${S.name}</div>
+      <div><strong>Reg. No:</strong> ${S.number||"-"}</div>
+      <div><strong>Batch:</strong> ${S.batch}</div>
+      <div><strong>Diploma Grade:</strong> ${S.diplomaGrade}</div>
+      <div><strong>Date:</strong> ${today}</div>
+      ${S.notes?`<div><strong>Notes:</strong> ${S.notes}</div>`:""}
+    </div>
+  </div>
+  <div class="sumrow">
+    <div class="sbox"><div class="sn">${gpa!==null?gpa.toFixed(2):"--"}</div><div class="sl">GPA (max 4.00)</div></div>
+    <div class="sbox"><div class="sn">${tc}</div><div class="sl">Credits Counted</div></div>
+    <div class="sbox"><div class="sn">${tw.toFixed(2)}</div><div class="sl">Weighted Points</div></div>
+    <div class="sbox"><div class="sn">${fl}/24</div><div class="sl">Subjects Filled</div></div>
+  </div>
+  ${gpa!==null?`<div class="rbox" style="background:${dc_c}10;border-color:${dc_c}50;"><span style="font-size:15px;">&#127891;</span><div><div class="rl" style="color:${dc_c};">${dc_l}</div><div class="rs">GPA: ${gpa.toFixed(2)} / 4.00 &nbsp;&middot;&nbsp; ${gpa>=2?"PASS":"FAIL"}</div></div></div>`:""}
+  ${tabH}
+  <div class="pfoot">
+    <span>GPA is credit-weighted and rounded to 2 decimal places. Year 1 Sem 1 &amp; Sem 2 reflect diploma result.</span>
+    <span>Generated: ${new Date().toLocaleString()}</span>
+  </div>`;
+}
+
+function downloadPDF(){
+  if(!S)return;
+  const btn=$("dlbtn");btn.textContent="Generating...";btn.disabled=true;
+  const pdfCSS=`
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Crimson Pro',Georgia,serif;font-size:10px;color:#111;background:#fff;padding:22px 28px}
+    .ph{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px solid #0d2247;padding-bottom:10px;margin-bottom:12px}
+    .plogo{width:40px;height:40px;background:#c8a84b;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#0d2247;flex-shrink:0}
+    .ptitle{font-size:14px;font-weight:700;font-family:'Playfair Display',Georgia,serif;color:#0d2247}
+    .psub{font-size:7.5px;color:#888;letter-spacing:.05em;text-transform:uppercase;margin-top:2px}
+    .pmeta{font-size:8.5px;color:#555;text-align:right;line-height:1.7}
+    .pmeta strong{color:#0d2247}
+    .sumrow{display:flex;gap:8px;margin-bottom:11px}
+    .sbox{flex:1;border:1px solid #e0d8c8;border-radius:4px;padding:7px 5px;text-align:center;background:#f7f3ea}
+    .sn{font-size:16px;font-weight:700;color:#0d2247;font-family:'Playfair Display',Georgia,serif;line-height:1}
+    .sl{font-size:6.5px;text-transform:uppercase;letter-spacing:.05em;color:#7a6e5e;margin-top:3px}
+    .rbox{border-radius:4px;padding:8px 12px;margin-bottom:11px;display:flex;align-items:center;gap:9px;border:1px solid}
+    .rbox .rl{font-weight:700;font-size:11px}
+    .rbox .rs{font-size:8.5px;color:#555;margin-top:2px}
+    .sechd{background:#0d2247;color:#f0e8d0;padding:4px 7px;font-size:7.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:8px}
+    table{width:100%;border-collapse:collapse;font-size:8.5px}
+    thead th{background:#e8e4d8;color:#333;padding:3.5px 5px;text-align:left;font-size:7px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid #0d2247}
+    tbody td{padding:3.5px 5px;border-bottom:1px solid #ede7d9;vertical-align:middle}
+    tbody tr:nth-child(even) td{background:#faf7f2}
+    tbody tr.dip td{background:#fffcf0}
+    .ptc{text-align:center}.pfw{font-weight:700}.pgpv{font-weight:700}
+    .pbdg{display:inline-block;border-radius:2px;padding:1px 4px;font-size:6.5px;font-weight:700;border:1px solid}
+    .pfoot{margin-top:10px;border-top:1px solid #e0d8c8;padding-top:7px;font-size:7px;color:#9a8e7e;display:flex;justify-content:space-between}
+    @page{margin:8mm 6mm;size:A4}
+    @media print{body{padding:0}}
+  `;
+  try{
+    const pw=window.open("","_blank","width=850,height=750");
+    if(!pw){alert("Please allow pop-ups to download the PDF, then click Download PDF again.");btn.textContent="Download PDF Report";btn.disabled=false;return;}
+    pw.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"/><title>${S.name} - GPA Report</title><link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet"/><style>${pdfCSS}</style></head><body>${buildPDFHTML()}</body></html>`);
+    pw.document.close();pw.focus();
+    setTimeout(()=>{pw.print();setTimeout(()=>{try{pw.close();}catch(e){}},800);},700);
+  }catch(err){console.error(err);alert("Pop-up blocked. Please allow pop-ups for this site.");}
+  finally{setTimeout(()=>{btn.textContent="Download PDF Report";btn.disabled=false;},1200);}
+}
+
+function loadDemo(){
+  $("fn").value="PSY2023001";$("fnm").value="Amara Perera";
+  $("fb").value="2023/2025";$("fnt").value="Dean's List nominee";$("fd").value="A";
+  startGrades();
+  const dg={
+    PC2301:"A",PC2302:"B+",PC2303:"A",PC2304:"A+",
+    PC2305:"A-",PC2306:"B",PC2307:"A",PC2308:"B+",
+    PC2309:"A",PC3301:"B+",PC3302:"A-",PC3306:"A",
+    PC3304:"B",PC3305:"A-",PC3303:"B+",PC3307:"A"
+  };
+  Object.entries(dg).forEach(([code,grade])=>{
+    const sub=SUBJECTS.find(s=>s.code===code);
+    if(sub)S.grades[code]=mkE(grade,sub.credits);
+  });
+  save();buildTable();updateLive();updateBar();
+}
+</script>
+</body>
+</html>
